@@ -1,12 +1,27 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QLineEdit, QRadioButton, QTextEdit, QPushButton, QVBoxLayout, QHBoxLayout
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QLineEdit, QRadioButton, QComboBox, QTextEdit, QPushButton, QVBoxLayout, QHBoxLayout
+from PyQt5.QtCore import Qt, QFileSystemWatcher, QRegExp
+from PyQt5.QtGui import QFont, QFontDatabase, QIntValidator, QRegExpValidator
 
 class MoneyManagementApp(QWidget):
 
     def __init__(self):
         super().__init__()
 
+# ------------------------------------ 
+
+        self.watcher = QFileSystemWatcher([ "style.qss" ])
+        self.watcher.fileChanged.connect(self.reload_stylesheet)
+
+        self.reload_stylesheet()
+
+# ------------------------------------
+
         self.setWindowTitle("Money Manager")
+
+
+        # Pin-to-top this window
+        self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
 
         # Creating the layout grid
         layout = QVBoxLayout()
@@ -15,12 +30,23 @@ class MoneyManagementApp(QWidget):
         h3_layout = QHBoxLayout()
 
         # Creating Amount, Date, Time enter fields
-        self.amount_label = QLabel("Amount")
+        self.amount_label = QLabel("Amount:")
         self.amount_field = QLineEdit()
-        self.date_label = QLabel("Date")
+        self.amount_field.setObjectName("amount_field")
+        self.amount_field.setValidator(QIntValidator(self))
+
+        self.date_label = QLabel("Date (yyyy/mm/dd):")
         self.date_field = QLineEdit()
-        self.time_label = QLabel("Time")
+        self.date_field.setObjectName("date_field")
+        self.date_field.setInputMask("0000/00/00;_")
+
+        self.time_label = QLabel("Time (hh/mm):")
         self.time_field = QLineEdit()
+        self.time_field.setObjectName("time_field")
+        self.time_field.setInputMask("00:00;_")
+
+        self.ampm_combo = QComboBox()
+        self.ampm_combo.addItems(["AM", "PM"])
 
         # Adding Amount, Date, Time enter fields to horizontal line 1
         h1_layout.addWidget(self.amount_label)
@@ -29,6 +55,7 @@ class MoneyManagementApp(QWidget):
         h1_layout.addWidget(self.date_field)
         h1_layout.addWidget(self.time_label)
         h1_layout.addWidget(self.time_field)
+        h1_layout.addWidget(self.ampm_combo)
 
         # Creating radio buttons to choose between the transaction modes(paid or received) and description box
         self.paid_radio = QRadioButton("Paid")
@@ -46,7 +73,9 @@ class MoneyManagementApp(QWidget):
         # Creating forgot_transaction button, save button, and transaction log
         self.forgot_transaction = QPushButton("Click here if you forgot your transaction")
         self.forgot_transaction.setFixedSize(self.forgot_transaction.sizeHint())
+        self.forgot_transaction.setObjectName("forgot_transaction")
         self.save_button = QPushButton("Save")
+        self.save_button.setObjectName("save_button")
         self.save_button.setFixedSize(self.save_button.sizeHint())
         self.log = QLabel("Log:")
 
@@ -66,12 +95,37 @@ class MoneyManagementApp(QWidget):
 
         self.save_button.clicked.connect(self.save_transaction)
 
-        # Function to be executed when save button is clicked
+        with open("style.qss", "r") as file:
+            self.setStyleSheet(file.read())
+
+
+
+
+    # Function to be executed when save button is clicked
     def save_transaction(self):
         pass
 
+# -----------------------------------------------------------------
+
+    def reload_stylesheet(self):
+        with open("style.qss", "r") as file:
+            self.setStyleSheet(file.read())
+
+
+# -----------------------------------------------------------------
+
+
 if __name__ == '__main__':
     app = QApplication(sys.argv)
+
+    # Setting font for the app
+    rubik_path = "fonts/Rubik-Regular.ttf"
+    rubik_id = QFontDatabase.addApplicationFont(rubik_path)
+    font_families = QFontDatabase.applicationFontFamilies(rubik_id)
+    if font_families:
+        rubik = QFont(font_families[0], 10)
+        app.setFont(rubik)    
+
     window = MoneyManagementApp()
     window.show()
     sys.exit(app.exec_())

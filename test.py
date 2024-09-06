@@ -1,77 +1,115 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QLineEdit, QRadioButton, QTextEdit, QPushButton, QVBoxLayout, \
-    QHBoxLayout
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QLineEdit, QRadioButton, QTextEdit, QPushButton, QVBoxLayout, QHBoxLayout
+from PyQt5.QtCore import Qt, QFileSystemWatcher
+from PyQt5.QtGui import QFont, QFontDatabase
 
+class MoneyManagementApp(QWidget):
 
-class MoneyManagerApp(QWidget):
     def __init__(self):
         super().__init__()
 
-        # Set window title
-        self.setWindowTitle('Money Manager')
+        self.watcher = QFileSystemWatcher(["style.qss"])
+        self.watcher.fileChanged.connect(self.reload_stylesheet)
 
-        # Layouts
-        layout = QVBoxLayout()  # Main vertical layout
-        h_layout1 = QHBoxLayout()  # Horizontal layout for amount, date, time
-        h_layout2 = QHBoxLayout()  # Horizontal layout for radio buttons (Paid, Received)
-        h_layout3 = QHBoxLayout()  # For Log section
+        self.reload_stylesheet()
 
-        # Create UI elements
-        self.amount_label = QLabel('Amount:')
-        self.amount_input = QLineEdit()
-        self.date_label = QLabel('Date:')
-        self.date_input = QLineEdit()
-        self.time_label = QLabel('Time:')
-        self.time_input = QLineEdit()
+        self.setWindowTitle("Money Manager")
 
-        self.paid_radio = QRadioButton('Paid')
-        self.received_radio = QRadioButton('Received')
+        # Pin-to-top this window
+        self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
 
-        self.description_label = QLabel('Description:')
-        self.description_input = QTextEdit()
-        self.description_input.setMaximumHeight(60)  # Limit the description box height
-        self.description_input.setPlaceholderText('Optional (max 100 characters)')
+        # Creating the layout grid
+        layout = QVBoxLayout()
+        h1_layout = QHBoxLayout()
+        h2_layout = QHBoxLayout()
+        h3_layout = QHBoxLayout()
 
-        self.forgotten_button = QPushButton('Click here if you forgotten any transaction')
+        # Creating Amount, Date, Time enter fields
+        self.amount_label = QLabel("Amount:")
+        self.amount_field = QLineEdit()
+        self.amount_field.setObjectName("amount_field")
 
-        self.save_button = QPushButton('Save Transaction')
+        self.date_label = QLabel("Date:")
+        self.date_field = QLineEdit()
+        self.date_field.setPlaceholderText("yyyy/mm/dd")
+        self.date_field.setInputMask("0000/00/00")
+        self.date_field.setObjectName("date_field")
 
-        self.log_label = QLabel('Log:')
+        self.time_label = QLabel("Time:")
+        self.time_field = QLineEdit()
+        self.time_field.setPlaceholderText("hh:mm")
+        self.time_field.setInputMask("00:00")
+        self.time_field.setObjectName("time_field")
 
-        # Add widgets to layout
-        h_layout1.addWidget(self.amount_label)
-        h_layout1.addWidget(self.amount_input)
-        h_layout1.addWidget(self.date_label)
-        h_layout1.addWidget(self.date_input)
-        h_layout1.addWidget(self.time_label)
-        h_layout1.addWidget(self.time_input)
+        # Adding Amount, Date, Time enter fields to horizontal line 1
+        h1_layout.addWidget(self.amount_label)
+        h1_layout.addWidget(self.amount_field)
+        h1_layout.addWidget(self.date_label)
+        h1_layout.addWidget(self.date_field)
+        h1_layout.addWidget(self.time_label)
+        h1_layout.addWidget(self.time_field)
 
-        h_layout2.addWidget(self.paid_radio)
-        h_layout2.addWidget(self.received_radio)
+        # Creating radio buttons to choose between the transaction modes (paid or received) and description box
+        self.paid_radio = QRadioButton("Paid")
+        self.receive_radio = QRadioButton("Received")
+        self.description_label = QLabel("Description (optional)")
+        self.description_field = QTextEdit()
+        self.description_field.setPlaceholderText("max 100 characters")
+        self.description_field.setFixedHeight(50)
 
-        h_layout3.addWidget(self.log_label)
+        # Adding radio buttons to horizontal line 2
+        h2_layout.addWidget(self.paid_radio)
+        h2_layout.addWidget(self.receive_radio)
+        h2_layout.addStretch()
 
-        layout.addLayout(h_layout1)
-        layout.addLayout(h_layout2)
+        # Creating forgot_transaction button, save button, and transaction log
+        self.forgot_transaction = QPushButton("Click here if you forgot your transaction")
+        self.forgot_transaction.setFixedSize(self.forgot_transaction.sizeHint())
+        self.forgot_transaction.setObjectName("forgot_transaction")
+        
+        self.save_button = QPushButton("Save")
+        self.save_button.setObjectName("save_button")
+        self.save_button.setFixedSize(self.save_button.sizeHint())
+        
+        self.log = QLabel("Log:")
+
+        # Adding log to horizontal line 3
+        h3_layout.addWidget(self.log)
+
+        # Adding all 3 horizontal lines to main vertical line
+        layout.addLayout(h1_layout)
+        layout.addLayout(h2_layout)
         layout.addWidget(self.description_label)
-        layout.addWidget(self.description_input)
-        layout.addWidget(self.forgotten_button)
+        layout.addWidget(self.description_field)
+        layout.addWidget(self.forgot_transaction)
         layout.addWidget(self.save_button)
-        layout.addLayout(h_layout3)
+        layout.addLayout(h3_layout)
 
         self.setLayout(layout)
 
-        # Signals
         self.save_button.clicked.connect(self.save_transaction)
 
-    # Method to save transaction (will be completed later)
+        with open("style.qss", "r") as file:
+            self.setStyleSheet(file.read())
+
     def save_transaction(self):
-        pass  # We'll write the actual saving logic in the next steps
+        pass
 
+    def reload_stylesheet(self):
+        with open("style.qss", "r") as file:
+            self.setStyleSheet(file.read())
 
-# Main execution
 if __name__ == '__main__':
     app = QApplication(sys.argv)
-    window = MoneyManagerApp()
+
+    # Setting font for the app
+    rubik_path = "fonts/Rubik-Regular.ttf"
+    rubik_id = QFontDatabase.addApplicationFont(rubik_path)
+    font_families = QFontDatabase.applicationFontFamilies(rubik_id)
+    if font_families:
+        rubik = QFont(font_families[0], 10)
+        app.setFont(rubik)
+
+    window = MoneyManagementApp()
     window.show()
     sys.exit(app.exec_())

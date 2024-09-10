@@ -1,3 +1,14 @@
+QWidget {
+    background-color: #3d2323;
+    color: white;
+}
+
+* {
+    font-size: 15px;
+}
+
+
+
 #amount_field {
     border: 2px solid grey;
     border-radius: 10px;
@@ -14,4 +25,16 @@
     border: 2px solid grey;
     border-radius: 10px;
     padding: 5px;
+}
+
+#paid_radio {
+    color: red;
+}
+
+#receive_radio {
+    color: green;
+}
+
+#forgot_transaction {
+    font-style: italic;
 }

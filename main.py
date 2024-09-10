@@ -1,6 +1,6 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QLineEdit, QRadioButton, QComboBox, QTextEdit, QPushButton, QVBoxLayout, QHBoxLayout
-from PyQt5.QtCore import Qt, QFileSystemWatcher, QRegExp
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QLineEdit, QRadioButton, QComboBox, QTextEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy
+from PyQt5.QtCore import Qt, QRegExp
 from PyQt5.QtGui import QFont, QFontDatabase, QIntValidator, QRegExpValidator
 
 class MoneyManagementApp(QWidget):
@@ -8,20 +8,12 @@ class MoneyManagementApp(QWidget):
     def __init__(self):
         super().__init__()
 
-# ------------------------------------ 
-
-        self.watcher = QFileSystemWatcher([ "style.qss" ])
-        self.watcher.fileChanged.connect(self.reload_stylesheet)
-
-        self.reload_stylesheet()
-
-# ------------------------------------
-
         self.setWindowTitle("Money Manager")
 
 
         # Pin-to-top this window
         self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
+
 
         # Creating the layout grid
         layout = QVBoxLayout()
@@ -30,23 +22,24 @@ class MoneyManagementApp(QWidget):
         h3_layout = QHBoxLayout()
 
         # Creating Amount, Date, Time enter fields
-        self.amount_label = QLabel("Amount:")
+        self.amount_label = QLabel("Amount(Rs):")
         self.amount_field = QLineEdit()
-        self.amount_field.setObjectName("amount_field")
+        amount = self.amount_field.text()
         self.amount_field.setValidator(QIntValidator(self))
 
-        self.date_label = QLabel("Date (yyyy/mm/dd):")
+        self.date_label = QLabel("Date <i>(yyyy/mm/dd)</i>:")
         self.date_field = QLineEdit()
-        self.date_field.setObjectName("date_field")
+        date = self.date_field.text()
         self.date_field.setInputMask("0000/00/00;_")
 
-        self.time_label = QLabel("Time (hh/mm):")
+        self.time_label = QLabel("Time <i>(hh/mm)</i>:")
         self.time_field = QLineEdit()
-        self.time_field.setObjectName("time_field")
+        time = self.time_field.text()
         self.time_field.setInputMask("00:00;_")
 
         self.ampm_combo = QComboBox()
         self.ampm_combo.addItems(["AM", "PM"])
+        ampm = self.ampm_combo.currentText()
 
         # Adding Amount, Date, Time enter fields to horizontal line 1
         h1_layout.addWidget(self.amount_label)
@@ -72,12 +65,13 @@ class MoneyManagementApp(QWidget):
 
         # Creating forgot_transaction button, save button, and transaction log
         self.forgot_transaction = QPushButton("Click here if you forgot your transaction")
-        self.forgot_transaction.setFixedSize(self.forgot_transaction.sizeHint())
-        self.forgot_transaction.setObjectName("forgot_transaction")
+        self.forgot_transaction.setFixedWidth(350)
         self.save_button = QPushButton("Save")
-        self.save_button.setObjectName("save_button")
         self.save_button.setFixedSize(self.save_button.sizeHint())
         self.log = QLabel("Log:")
+
+        # Calling function to set object names for variables as their names
+        self.set_object_names()
 
         # Adding log to horizontal line 3
         h3_layout.addWidget(self.log)
@@ -91,6 +85,7 @@ class MoneyManagementApp(QWidget):
         layout.addWidget(self.save_button)
         layout.addLayout(h3_layout)
 
+
         self.setLayout(layout)
 
         self.save_button.clicked.connect(self.save_transaction)
@@ -99,20 +94,33 @@ class MoneyManagementApp(QWidget):
             self.setStyleSheet(file.read())
 
 
-
+    # Setting object names
+    def set_object_names(self):
+        self.amount_label.setObjectName("amount_label")
+        self.amount_field.setObjectName("amount_field")
+        self.date_label.setObjectName("date_label")
+        self.date_field.setObjectName("date_field")
+        self.time_label.setObjectName("time_label")
+        self.time_field.setObjectName("time_field")
+        self.ampm_combo.setObjectName("ampm_combo")
+        self.paid_radio.setObjectName("paid_radio")
+        self.receive_radio.setObjectName("receive_radio")
+        self.description_label.setObjectName("description_label")
+        self.description_field.setObjectName("description_field")
+        self.forgot_transaction.setObjectName("forgot_transaction")
+        self.save_button.setObjectName("save_button")
+        self.log.setObjectName("log")
 
     # Function to be executed when save button is clicked
     def save_transaction(self):
-        pass
+        amount = self.amount_field.text()
+        date = self.date_field.text()
+        time = self.time_field.text()
+        ampm = self.ampm_combo.currentText()
+        print(f"Amount: {amount}, Date: {date}, Time:{time}{ampm}")
 
-# -----------------------------------------------------------------
-
-    def reload_stylesheet(self):
-        with open("style.qss", "r") as file:
-            self.setStyleSheet(file.read())
-
-
-# -----------------------------------------------------------------
+        with open("log.txt", "w") as file:
+            file.write(f"Rs.{amount} on {date} at {time+ampm}")
 
 
 if __name__ == '__main__':

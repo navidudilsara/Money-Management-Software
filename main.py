@@ -111,22 +111,64 @@ class MoneyManagementApp(QWidget):
         self.save_button.setObjectName("save_button")
         self.log.setObjectName("log")
 
+
+
+        # validity
+        self.date_valid = False
+        self.time_valid = False
+
+    def time_validity(self):
+        time_parts = self.time_field.text().split(":")
+        hours = int(time_parts[0])
+        minutes = int(time_parts[1])
+
+        if 1 <= hours <= 12 and 00 <= minutes <= 59:
+            self.time_valid = True
+
+    def date_validity(self):
+        date_parts = self.date_field.text().split("/")
+        year = int(date_parts[0])
+        month = int(date_parts[1])
+        date = int(date_parts[2])
+
+        if 1 <= month <= 12 and 1 <= date <= 31:
+            self.date_valid = True
+
+
+
+
+
     # Function to be executed when save button is clicked
     def save_transaction(self):
+
         amount = self.amount_field.text()
         date = self.date_field.text()
         time = ""
         ampm = ""
         time_str = ""
         if self.time_field.text() != ":":
-            time = self.time_field.text()
-            ampm = self.ampm_combo.currentText()
-            time_str = f" at {time}{ampm}"
+            self.time_validity()
+            if self.time_valid:
+                time = self.time_field.text()
+                ampm = self.ampm_combo.currentText()
+                time_str = f" at {time}{ampm}"
+            else:
+                pass
+        
+        self.date_validity()
+
+        if self.date_valid:
+            with open("log.txt", "w") as file:
+                file.write(f"Rs.{amount} on {date}{time_str}")
+
                 
         print(f"Amount: {amount}, Date: {date}, Time:{time}{ampm}")
 
-        with open("log.txt", "w") as file:
-            file.write(f"Rs.{amount} on {date}{time_str}")
+        self.amount_field.clear()
+        self.date_field.clear()
+        self.time_field.clear()
+
+        
 
 
 if __name__ == '__main__':

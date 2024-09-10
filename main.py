@@ -115,12 +115,18 @@ class MoneyManagementApp(QWidget):
     def save_transaction(self):
         amount = self.amount_field.text()
         date = self.date_field.text()
-        time = self.time_field.text()
-        ampm = self.ampm_combo.currentText()
+        time = ""
+        ampm = ""
+        time_str = ""
+        if self.time_field.text() != ":":
+            time = self.time_field.text()
+            ampm = self.ampm_combo.currentText()
+            time_str = f" at {time}{ampm}"
+                
         print(f"Amount: {amount}, Date: {date}, Time:{time}{ampm}")
 
         with open("log.txt", "w") as file:
-            file.write(f"Rs.{amount} on {date} at {time+ampm}")
+            file.write(f"Rs.{amount} on {date}{time_str}")
 
 
 if __name__ == '__main__':

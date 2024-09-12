@@ -68,7 +68,9 @@ class MoneyManagementApp(QWidget):
         self.forgot_transaction.setFixedWidth(350)
         self.save_button = QPushButton("Save")
         self.save_button.setFixedSize(self.save_button.sizeHint())
-        self.log = QLabel("Log:")
+        self.log = QLabel("Recent transactions:")
+        self.transactions = QLabel()
+
 
         # Calling function to set object names for variables as their names
         self.set_object_names()
@@ -84,6 +86,7 @@ class MoneyManagementApp(QWidget):
         layout.addWidget(self.forgot_transaction)
         layout.addWidget(self.save_button)
         layout.addLayout(h3_layout)
+        layout.addWidget(self.transactions)
 
 
         self.setLayout(layout)
@@ -92,6 +95,7 @@ class MoneyManagementApp(QWidget):
 
         with open("style.qss", "r") as file:
             self.setStyleSheet(file.read())
+
 
 
     # Setting object names
@@ -158,15 +162,23 @@ class MoneyManagementApp(QWidget):
         self.date_validity()
 
         if self.date_valid:
-            with open("log.txt", "w") as file:
-                file.write(f"Rs.{amount} on {date}{time_str}")
+            with open("log.txt", "a") as file:
+                file.write(f"Rs.{amount} on {date}{time_str}\n")
 
                 
         print(f"Amount: {amount}, Date: {date}, Time:{time}{ampm}")
 
+        with open("log.txt", "r") as log:
+            self.transaction_history = log.readlines()
+        
+        self.reversed_text = "".join(self.transaction_history[::-1])
+
+        self.transactions.setText(self.reversed_text)
+
         self.amount_field.clear()
         self.date_field.clear()
         self.time_field.clear()
+            
 
         
 

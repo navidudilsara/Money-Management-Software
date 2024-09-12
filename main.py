@@ -1,7 +1,7 @@
 import sys
 from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QLineEdit, QRadioButton, QComboBox, QTextEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy
-from PyQt5.QtCore import Qt, QRegExp
-from PyQt5.QtGui import QFont, QFontDatabase, QIntValidator, QRegExpValidator
+from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QFont, QFontDatabase, QIntValidator
 
 class MoneyManagementApp(QWidget):
 
